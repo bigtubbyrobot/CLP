@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CLP Activity Worksheets</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #5a7a6a;
+    --sage-light: #e8efe9;
+    --sage-mid: #c2d5c8;
+    --ink: #1c2520;
+    --stone: #6b7a72;
+    --parchment: #f7f6f2;
+    --white: #ffffff;
+    --warm-line: #dddbd4;
+    --accent: #8b5e3c;
+    --accent-light: #f3ece5;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  .app-header {
+    background: var(--sage);
+    color: white;
+    padding: 1rem 1.25rem 0.85rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .app-header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-bottom: 0.65rem;
+  }
+
+  /* Header row */
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.65rem;
+  }
+  .app-header h1 {
+    flex: 1;
+  }
+  .header-save-btn {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.6);
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .header-save-btn:hover { background: #7a4f30; }
+
+  /* Save dropdown */
+  .save-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    background: white;
+    border-top: 3px solid var(--accent);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    padding: 1rem 1.25rem;
+    z-index: 200;
+  }
+  .save-dropdown.open { display: block; }
+  .save-dropdown h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .save-dropdown-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .save-dropdown-row input[type=text] {
+    flex: 1;
+    background: var(--parchment);
+    border: 1.5px solid var(--warm-line);
+    border-radius: var(--radius);
+    padding: 0.55rem 0.8rem;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .save-dropdown-row input[type=text]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139,94,60,0.12);
+  }
+  .save-dropdown-row .btn-go {
+    flex-shrink: 0;
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: white;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .save-dropdown-row .btn-go:hover { background: #7a4f30; }
+  .save-dropdown-row .btn-go:disabled { background: var(--stone); cursor: not-allowed; opacity: 0.6; }
+  .save-dropdown .status {
+    margin-top: 0.65rem;
+  }
+
+  /* Worksheet tabs */
+  .ws-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 0;
+    scrollbar-width: none;
+  }
+  .ws-tabs::-webkit-scrollbar { display: none; }
+  .ws-tab {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    background: transparent;
+    color: rgba(255,255,255,0.75);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .ws-tab:hover { background: rgba(255,255,255,0.15); color: white; }
+  .ws-tab.active { background: white; color: var(--sage); border-color: white; }
+
+  /* Main */
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 6rem;
+  }
+
+  /* Worksheet */
+  .worksheet { display: none; }
+  .worksheet.active { display: block; }
+
+  .ws-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 1rem 0 0.25rem;
+    line-height: 1.3;
+  }
+  .ws-subtitle {
+    font-size: 13px;
+    color: var(--stone);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+
+  /* Part heading */
+  .part-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 1.75rem 0 1rem;
+    padding: 0.65rem 1rem;
+    background: var(--sage-light);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--sage);
+  }
+  .part-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--sage);
+    white-space: nowrap;
+  }
+  .part-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  /* Instruction block */
+  .inst {
+    font-size: 13px;
+    color: var(--stone);
+    line-height: 1.65;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--warm-line);
+  }
+  .inst ul { padding-left: 1.2rem; }
+  .inst li { margin-bottom: 0.3rem; }
+
+  /* Field */
+  .field { margin-bottom: 1.1rem; }
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    display: block;
+    line-height: 1.45;
+  }
+  .field-hint {
+    font-size: 12px;
+    color: var(--stone);
+    font-style: italic;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+  textarea, input[type=text], input[type=number] {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--warm-line);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.85rem;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    resize: vertical;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+  textarea:focus, input[type=text]:focus, input[type=number]:focus {
+    outline: none;
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(90,122,106,0.12);
+  }
+  textarea { min-height: 80px; }
+  textarea.tall { min-height: 120px; }
+  textarea.short { min-height: 56px; }
+
+  /* Rating row */
+  .rating-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rating-row label { font-size: 13px; color: var(--stone); flex-shrink: 0; }
+  .rating-row input[type=number] { width: 72px; }
+
+  /* Numbered rows (WS 5.1) */
+  .num-rows { display: flex; flex-direction: column; gap: 0.5rem; }
+  .num-row { display: flex; align-items: center; gap: 8px; }
+  .num-row .row-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--sage-mid);
+    color: var(--sage);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .num-row input[type=text] { flex: 1; }
+
+  /* Collapsible reference */
+  .ref-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0.7rem 1rem;
+    background: var(--accent-light);
+    border: 1.5px solid #d4b89a;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    margin: 1rem 0 0;
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .ref-toggle:hover { background: #ecddd0; }
+  .ref-toggle .arrow { transition: transform 0.2s; font-size: 11px; }
+  .ref-toggle.open .arrow { transform: rotate(180deg); }
+  .ref-body {
+    display: none;
+    background: var(--white);
+    border: 1.5px solid #d4b89a;
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .ref-body.open { display: block; }
+  .ref-body h4 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--stone);
+    margin-bottom: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .ref-body h4:first-child { margin-top: 0; }
+  .ref-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .ref-tag {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--parchment);
+    border: 1px solid var(--warm-line);
+    color: var(--ink);
+  }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--warm-line);
+    margin: 1.5rem 0;
+  }
+
+  /* Nav buttons */
+  .nav-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 2rem;
+  }
+  .btn {
+    flex: 1;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+  }
+  .btn-outline {
+    background: var(--white);
+    border: 1.5px solid var(--warm-line);
+    color: var(--stone);
+  }
+  .btn-outline:hover { border-color: var(--sage); color: var(--sage); }
+  .btn-primary {
+    background: var(--sage);
+    color: white;
+  }
+  .btn-primary:hover { background: #4a6a5a; }
+  /* Status */
+  .status {
+    display: none;
+    margin-top: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .status.success { background: var(--sage-light); color: var(--sage); border: 1px solid var(--sage-mid); display: block; }
+  .status.error { background: #fdecea; color: #b93030; border: 1px solid #f0b8b8; display: block; }
+  .status.loading { background: var(--accent-light); color: var(--accent); border: 1px solid #d4b89a; display: block; }
+  .status a { color: inherit; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="app-header" style="position:relative">
+  <div class="header-row">
+    <h1>CLP Activity Worksheets</h1>
+    <button class="header-save-btn" onclick="toggleSaveDropdown()">💾 Save session</button>
+  </div>
+  <div class="ws-tabs" id="tabs"></div>
+  <div class="save-dropdown" id="save_dropdown">
+    <h3>Save session to Google Drive</h3>
+    <div class="save-dropdown-row">
+      <input type="text" id="session_name" placeholder="e.g. Morning reflection 25 Jun">
+      <button class="btn-go" id="save_btn" onclick="saveSession()">Create Doc</button>
+    </div>
+    <div class="status" id="save_status"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== WS 1 ===== -->
+  <div class="worksheet active" data-ws="0" data-title="Worksheet 1: Taking Responsibility for My Reactive Thinking">
+    <div class="ws-title">Worksheet #1</div>
+    <div class="ws-subtitle">Taking Responsibility for My Reactive Thinking</div>
+
+    <div class="part-head"><span class="part-label">Part 1</span><span class="part-title">Awareness + PAUSE</span></div>
+    <div class="inst">
+      <ul>
+        <li>Notice I am in a reactive state (somatic indicators).</li>
+        <li>PAUSE … take 3 deep breaths.</li>
+      </ul>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 2</span><span class="part-title">NAME My Reactive Thoughts</span></div>
+    <div class="field">
+      <label class="field-label">Context / story around the trigger <span style="font-weight:400;color:var(--stone)">(optional)</span></label>
+      <textarea class="short" id="ws1_context"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">What is the trigger or stimulus?</label>
+      <span class="field-hint">Just the triggering moment as a succinct observation</span>
+      <textarea class="short" id="ws1_trigger"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">What body sensations and feelings do I notice in the present moment?</label>
+      <textarea id="ws1_sensations_feelings"></textarea>
+    </div>
+
+    <button class="ref-toggle" onclick="toggleRef(this)">📋 Reference: Body Sensations & Feelings <span class="arrow">▼</span></button>
+    <div class="ref-body">
+      <h4>Body Sensations</h4>
+      <div class="ref-tags" id="ref-body-tags"></div>
+      <h4>Feelings</h4>
+      <div class="ref-tags" id="ref-feelings-tags"></div>
+    </div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">What reactive thoughts do I notice in the present moment?</label>
+      <span class="field-hint">List them all — add more if they show up later</span>
+      <textarea class="tall" id="ws1_thoughts"></textarea>
+    </div>
+    <div class="field">
+      <div class="rating-row">
+        <label>Reactivity rating after NAME (1–10):</label>
+        <input type="number" min="1" max="10" id="ws1_rate_name">
+      </div>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 3</span><span class="part-title">EMBRACE My Reactive Thoughts</span></div>
+    <div class="inst"><ul>
+      <li>Say each of your reactive thoughts above out loud with full energy.</li>
+      <li>Give them voice. Let them be heard.</li>
+      <li>Keep cycling through each of them until the reactive energy begins to lessen.</li>
+    </ul></div>
+    <div class="field">
+      <div class="rating-row">
+        <label>Reactivity rating after EMBRACE (1–10):</label>
+        <input type="number" min="1" max="10" id="ws1_rate_embrace">
+      </div>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 4</span><span class="part-title">TRANSCEND My Reactive Thoughts</span></div>
+    <div class="inst"><ul>
+      <li>Copy your reactive thoughts below.</li>
+      <li>Before each one, add a phrase like: "I'm telling myself that …", "I'm thinking that …", "I've got a story in my head that …", or "I have a thought that …"</li>
+      <li>Say each modified thought out loud as an observation of your thinking.</li>
+      <li>Keep cycling until reactive energy continues to lessen.</li>
+    </ul></div>
+    <div class="field">
+      <label class="field-label">Modified reactive thoughts (with "I'm telling myself that …" etc.)</label>
+      <textarea class="tall" id="ws1_transcend"></textarea>
+    </div>
+    <div class="field">
+      <div class="rating-row">
+        <label>Reactivity rating after TRANSCEND (1–10):</label>
+        <input type="number" min="1" max="10" id="ws1_rate_transcend">
+      </div>
+    </div>
+
+    <div class="nav-btns"><button class="btn btn-primary" onclick="goTo(1)">Next: Self-Empathy →</button></div>
+  </div>
+
+  <!-- ===== WS 2 ===== -->
+  <div class="worksheet" data-ws="1" data-title="Worksheet 2: Self-Empathy">
+    <div class="ws-title">Worksheet #2</div>
+    <div class="ws-subtitle">Self-Empathy</div>
+
+    <div class="part-head"><span class="part-label">Part 1</span><span class="part-title">Use Worksheet #1 to process any reactive thoughts</span></div>
+
+    <div class="part-head"><span class="part-label">Part 2</span><span class="part-title">Beyond my thinking, what do I notice going on inside me?</span></div>
+    <div class="inst">Note: If more reactive thoughts do pop up, add them to Worksheet #1 and process them before returning here.</div>
+
+    <div class="field">
+      <label class="field-label">What is the trigger or stimulus?</label>
+      <span class="field-hint">From Worksheet #1 above</span>
+      <textarea class="short" id="ws2_trigger"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">What body sensations and feelings do I notice now? Are they different from before?</label>
+      <textarea id="ws2_sensations"></textarea>
+    </div>
+
+    <button class="ref-toggle" onclick="toggleRef(this)">📋 Reference: Body Sensations & Feelings <span class="arrow">▼</span></button>
+    <div class="ref-body">
+      <h4>Body Sensations</h4>
+      <div class="ref-tags" id="ref-body-tags-2"></div>
+      <h4>Feelings</h4>
+      <div class="ref-tags" id="ref-feelings-tags-2"></div>
+    </div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">What matters to me (human NEEDS) as I reconnect to the stimulus?</label>
+      <textarea id="ws2_needs"></textarea>
+    </div>
+
+    <button class="ref-toggle" onclick="toggleRef(this)">📋 Reference: Human Needs <span class="arrow">▼</span></button>
+    <div class="ref-body">
+      <div id="ref-needs-tags-2"></div>
+    </div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">What feelings do I notice associated with each need?</label>
+      <textarea id="ws2_feelings_needs"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">What need resonates most strongly? Notice the feelings that arise.</label>
+      <textarea id="ws2_resonant_need"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 3</span><span class="part-title">OWN My Feelings</span></div>
+    <div class="field">
+      <label class="field-label">Express my feelings and needs in a sentence where I own my own feelings.</label>
+      <span class="field-hint">e.g. "I feel ___ because I value ___" or "I feel ___ because ___ matters to me"</span>
+      <textarea id="ws2_own_feelings"></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="goTo(0)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(2)">Next: Authentic Expression →</button>
+    </div>
+  </div>
+
+  <!-- ===== WS 3 ===== -->
+  <div class="worksheet" data-ws="2" data-title="Worksheet 3: Authentic Expression">
+    <div class="ws-title">Worksheet #3</div>
+    <div class="ws-subtitle">Authentic Expression</div>
+
+    <div class="part-head"><span class="part-label">Part 1</span><span class="part-title">Pick a situation & person I want to express myself to</span></div>
+    <div class="field">
+      <label class="field-label">Person</label>
+      <input type="text" id="ws3_person">
+    </div>
+    <div class="field">
+      <label class="field-label">Situation</label>
+      <span class="field-hint">Describe in 2 or 3 sentences</span>
+      <textarea id="ws3_situation"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 2</span><span class="part-title">Process reactivity and give myself empathy</span></div>
+    <div class="field">
+      <label class="field-label">What is the trigger or stimulus? (if there is one, from Worksheet #1)</label>
+      <textarea class="short" id="ws3_trigger"></textarea>
+    </div>
+    <div class="inst"><ul>
+      <li>Use Worksheet #1 to process any reactive thoughts.</li>
+      <li>Use Worksheet #2 to connect to your own feelings and needs.</li>
+    </ul></div>
+
+    <div class="part-head"><span class="part-label">Part 3</span><span class="part-title">Build the Authentic Expression</span></div>
+    <div class="inst">Express what matters to you without blame or praise.</div>
+
+    <div class="field">
+      <label class="field-label">OBSERVATION free of evaluation</label>
+      <span class="field-hint">e.g. "When I remember hearing you say …"</span>
+      <textarea class="short" id="ws3_observation"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">FEELING free of thought</label>
+      <span class="field-hint">e.g. "… I'm feeling disappointment …"</span>
+      <textarea class="short" id="ws3_feeling"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">NEED free of strategy</label>
+      <span class="field-hint">e.g. "… because being heard matters …"</span>
+      <textarea class="short" id="ws3_need"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">REQUEST free of demand energy</label>
+      <span class="field-hint">e.g. "Would you be willing to tell me what you're hearing me say?"</span>
+      <textarea class="short" id="ws3_request"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 4</span><span class="part-title">Write out the full Authentic Expression</span></div>
+    <div class="field">
+      <label class="field-label">Include observation, feeling, need and request</label>
+      <textarea class="tall" id="ws3_full_expression"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 5</span><span class="part-title">Practice saying it out loud</span></div>
+    <div class="inst"><ul>
+      <li>Work with a partner (e.g. your Integration Buddy).</li>
+      <li>Notice your body sensations as you say it.</li>
+    </ul></div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(3)">Next: Empathic Listening →</button>
+    </div>
+  </div>
+
+  <!-- ===== WS 4 ===== -->
+  <div class="worksheet" data-ws="3" data-title="Worksheet 4: Empathic Listening">
+    <div class="ws-title">Worksheet #4</div>
+    <div class="ws-subtitle">Empathic Listening</div>
+
+    <div class="part-head"><span class="part-label">Part 1</span><span class="part-title">Pick a situation & person</span></div>
+    <div class="field">
+      <label class="field-label">Person</label>
+      <input type="text" id="ws4_person">
+    </div>
+    <div class="field">
+      <label class="field-label">Situation</label>
+      <span class="field-hint">Describe in 2 or 3 sentences</span>
+      <textarea id="ws4_situation"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 2</span><span class="part-title">Process reactivity and give myself empathy</span></div>
+    <div class="field">
+      <label class="field-label">What is the trigger or stimulus? (if there is one, from Worksheet #1)</label>
+      <textarea class="short" id="ws4_trigger"></textarea>
+    </div>
+    <div class="inst"><ul>
+      <li>Use Worksheet #1 to process any reactive thoughts.</li>
+      <li>Use Worksheet #2 to connect to your own feelings and needs.</li>
+      <li>Note: We cannot empathize from a place of reactivity. Until we have sufficient empathy within ourselves, we will lack the essential curiosity and caring needed for empathic listening.</li>
+    </ul></div>
+    <div class="field">
+      <label class="field-label">As I complete self-empathy, what are my present feelings and needs as I remember the stimulus?</label>
+      <textarea id="ws4_self_empathy"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 3</span><span class="part-title">Empathic Listening</span></div>
+    <div class="inst"><ul>
+      <li>Hear what matters to the other person without hearing blame or praise.</li>
+      <li>Listen for feelings and needs no matter what the other person is saying.</li>
+      <li>Note: Usually people need to be heard before they have the space to hear what you want to express.</li>
+    </ul></div>
+    <div class="field">
+      <label class="field-label">Guess at what the person may have been FEELING and what NEED mattered when they said what they did.</label>
+      <textarea id="ws4_guess"></textarea>
+    </div>
+
+    <button class="ref-toggle" onclick="toggleRef(this)">📋 Reference: Feelings & Needs <span class="arrow">▼</span></button>
+    <div class="ref-body">
+      <h4>Feelings</h4>
+      <div class="ref-tags" id="ref-feelings-tags-4"></div>
+      <h4>Human Needs</h4>
+      <div id="ref-needs-tags-4"></div>
+    </div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">As I connect to these needs, what changes in body sensations or feelings do I notice in myself?</label>
+      <textarea id="ws4_changes"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">How would I express it as an empathy guess to the person?</label>
+      <span class="field-hint">e.g. "Are you feeling ___ because you value ___?"</span>
+      <textarea id="ws4_empathy_guess"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 4</span><span class="part-title">Practice saying it out loud</span></div>
+    <div class="inst"><ul>
+      <li>Work with a partner (e.g. your Integration Buddy).</li>
+      <li>Ask your partner to say the triggering words with the energy they were spoken to you.</li>
+      <li>Express your empathy guess back to your partner.</li>
+      <li>Notice your body sensations as you say it.</li>
+    </ul></div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(4)">Next: Self-Connection →</button>
+    </div>
+  </div>
+
+  <!-- ===== WS 2.1 ===== -->
+  <div class="worksheet" data-ws="4" data-title="Worksheet 2.1: Self-Connection">
+    <div class="ws-title">Worksheet #2.1</div>
+    <div class="ws-subtitle">Self-Connection</div>
+
+    <div class="inst" style="margin-top:1rem">Pause in any moment of the day to notice your body sensations, your feelings, and your needs — a mindful moment of self-awareness.</div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">What body sensations do I notice in the current moment? Where do I notice them in my body?</label>
+      <textarea id="ws21_body"></textarea>
+    </div>
+
+    <button class="ref-toggle" onclick="toggleRef(this)">📋 Reference: Body Sensations <span class="arrow">▼</span></button>
+    <div class="ref-body">
+      <div class="ref-tags" id="ref-body-tags-21"></div>
+    </div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">How would I name what I am feeling in the present moment?</label>
+      <textarea id="ws21_feeling"></textarea>
+    </div>
+
+    <button class="ref-toggle" onclick="toggleRef(this)">📋 Reference: Feelings <span class="arrow">▼</span></button>
+    <div class="ref-body">
+      <div class="ref-tags" id="ref-feelings-tags-21"></div>
+    </div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">What am I guessing matters to me (my NEEDS) in the present moment?</label>
+      <textarea id="ws21_needs"></textarea>
+    </div>
+
+    <button class="ref-toggle" onclick="toggleRef(this)">📋 Reference: Human Needs <span class="arrow">▼</span></button>
+    <div class="ref-body">
+      <div id="ref-needs-tags-21"></div>
+    </div>
+
+    <div class="field" style="margin-top:1rem">
+      <label class="field-label">Express my feelings and needs in a sentence where I own my own feelings.</label>
+      <span class="field-hint">e.g. "I feel ___ because I value ___" or "I feel ___ because ___ matters to me"</span>
+      <textarea id="ws21_sentence"></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(5)">Next: Self-Compassion →</button>
+    </div>
+  </div>
+
+  <!-- ===== WS 5 & 5.1 ===== -->
+  <div class="worksheet" data-ws="5" data-title="Worksheet 5 & 5.1: Self-Compassion + Taking Responsibility for My Choices">
+    <div class="ws-title">Worksheet #5</div>
+    <div class="ws-subtitle">Self-Compassion</div>
+
+    <div class="part-head"><span class="part-label">Part 1</span><span class="part-title">Self Awareness — Recall a situation where I regret the choice I made</span></div>
+    <div class="field">
+      <label class="field-label">What was the choice?</label>
+      <textarea class="short" id="ws5_choice"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">What was the situation that resulted from the choice?</label>
+      <span class="field-hint">As an observation</span>
+      <textarea id="ws5_situation"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 2</span><span class="part-title">Self-Compassion: MOURNING the needs <em>not</em> nurtured by my choice</span></div>
+    <div class="inst"><ul>
+      <li>Use Worksheet #1 to process any reactive thoughts.</li>
+      <li>Use Worksheet #2 to connect to your own feelings and needs.</li>
+      <li>Naming our feelings and needs is the doorway into the mourning process. Once inside the door, the intention is to fully experience the energy of these needs …</li>
+    </ul></div>
+    <div class="field">
+      <label class="field-label">As I complete self-empathy, what are my present feelings and needs as I remember the choice I made?</label>
+      <textarea id="ws5_mourning_feelings"></textarea>
+    </div>
+    <div class="inst"><ul>
+      <li>Be with these feelings and the awareness of these unnurtured needs.</li>
+      <li>Experience their energy even though it may be uncomfortable.</li>
+      <li>Stay in the experience until you begin to feel a shift in energy.</li>
+      <li>Take your time …</li>
+    </ul></div>
+    <div class="field">
+      <label class="field-label">What body sensations and feelings do I experience now as I complete this mourning process?</label>
+      <textarea id="ws5_mourning_after"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 3</span><span class="part-title">Self-Compassion: SELF-FORGIVENESS — remembering the needs I was trying to nurture</span></div>
+    <div class="inst">In a mindset of human needs, there are no mistakes. Only things you would have done differently, had you known then what you have learned since. Every "mistake" is just an opportunity for learning.</div>
+    <div class="field">
+      <label class="field-label">Connect with the needs I was trying to nurture by what I chose to do. What are these needs?</label>
+      <textarea id="ws5_nurture_needs"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">As I focus on these needs, what body sensations and feelings do I notice?</label>
+      <textarea id="ws5_forgiveness_feelings"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">What is my learning from this experience? What would I like to do differently next time?</label>
+      <textarea id="ws5_learning"></textarea>
+    </div>
+
+    <hr class="divider">
+    <div class="ws-title">Worksheet #5.1</div>
+    <div class="ws-subtitle" style="margin-bottom:1.25rem">Taking Responsibility for My Choices</div>
+
+    <div class="part-head"><span class="part-label">Part 1</span><span class="part-title">When do I deny self-responsibility for my own choices?</span></div>
+    <div class="inst">Notice when you use words like "should," "have to," "supposed to," "can't" etc. Write specific examples below:</div>
+    <div class="num-rows" id="ws51_part1_rows"></div>
+
+    <div class="part-head"><span class="part-label">Part 2</span><span class="part-title">Translate to take responsibility for my choice</span></div>
+    <div class="inst">Translate each statement from Part 1: "I choose to ___ because I value ___." Notice the energy in your body as you say each one out loud.</div>
+    <div class="num-rows" id="ws51_part2_rows"></div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="goTo(4)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(6)">Next: Self-Responsibility →</button>
+    </div>
+  </div>
+
+  <!-- ===== WS 6 ===== -->
+  <div class="worksheet" data-ws="6" data-title="Worksheet 6: Self-Responsibility">
+    <div class="ws-title">Worksheet #6</div>
+    <div class="ws-subtitle">Self-Responsibility</div>
+
+    <div class="part-head"><span class="part-label">Part 1</span><span class="part-title">Self Awareness</span></div>
+    <div class="inst">Reflect on how you interact with others in the various roles you have at work, in other groups or at home.</div>
+
+    <div class="field">
+      <label class="field-label">Where does "blame" or anger live in me?</label>
+      <textarea class="short" id="ws6_blame"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Where does "power-over" live in me?</label>
+      <textarea class="short" id="ws6_power_over"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Where does "power-under" live in me?</label>
+      <textarea class="short" id="ws6_power_under"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Where do I show up as the "victim"?</label>
+      <textarea class="short" id="ws6_victim"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Where do I show up as the "rescuer"?</label>
+      <textarea class="short" id="ws6_rescuer"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Where do I show up as the "persecutor"?</label>
+      <textarea class="short" id="ws6_persecutor"></textarea>
+    </div>
+
+    <div class="part-head"><span class="part-label">Part 2</span><span class="part-title">Self-Development — What new choice would I like to make?</span></div>
+
+    <div class="field">
+      <label class="field-label">To deepen my self-awareness of my reactions, feelings, needs and denial of choice?</label>
+      <textarea class="short" id="ws6_dev1"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">To take responsibility for my reactions and reactive patterns (name, embrace, transcend)?</label>
+      <textarea class="short" id="ws6_dev2"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">To take responsibility for my feelings?</label>
+      <textarea class="short" id="ws6_dev3"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">To take responsibility for my needs?</label>
+      <textarea class="short" id="ws6_dev4"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">To take responsibility for my choices?</label>
+      <textarea class="short" id="ws6_dev5"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">To support others in their self-responsibility through empathic listening?</label>
+      <textarea class="short" id="ws6_dev6"></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="goTo(5)">← Back</button>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+// ── Reference data ──────────────────────────────────────────────
+const BODY_SENSATIONS = [
+  "Achy","Alert","Alive","Bloated","Breathless","Butterflies","Calm","Chills","Clammy",
+  "Cold","Constricted","Contracted","Dizzy","Drained","Electric","Empty","Energised",
+  "Expansive","Faint","Flushed","Flutter","Full","Grounded","Heavy","Hot","Jumpy","Knotted",
+  "Light","Loose","Nauseous","Numb","Open","Paralysed","Prickly","Queasy","Relaxed",
+  "Shaky","Sharp","Sinking","Soft","Spacious","Tense","Tightness","Tingling","Tired",
+  "Trembling","Vibrating","Warm","Weak","Wobbly"
+];
+
+const FEELINGS = {
+  "Joyful": ["Amused","Cheerful","Content","Delighted","Ecstatic","Elated","Enthusiastic","Excited","Fulfilled","Glad","Grateful","Happy","Hopeful","Inspired","Joyful","Playful","Pleased","Proud","Radiant","Relieved","Satisfied","Thrilled"],
+  "Peaceful": ["At ease","Balanced","Calm","Centred","Clear","Comfortable","Contemplative","Grounded","Open","Quiet","Relaxed","Secure","Serene","Still","Tranquil","Trusting"],
+  "Sad": ["Dejected","Despairing","Disappointed","Discouraged","Disheartened","Distressed","Gloomy","Grief","Heavy","Hopeless","Lonely","Melancholy","Mournful","Sad","Sorrowful","Tearful","Unhappy"],
+  "Afraid": ["Anxious","Apprehensive","Concerned","Dread","Fearful","Frightened","Helpless","Insecure","Nervous","Overwhelmed","Panicked","Scared","Shaky","Tense","Uneasy","Vulnerable","Worried"],
+  "Angry": ["Aggravated","Agitated","Annoyed","Bitter","Contemptuous","Cross","Disgusted","Enraged","Exasperated","Frustrated","Furious","Hostile","Impatient","Indignant","Irate","Irritated","Livid","Outraged","Resentful","Upset"],
+  "Confused": ["Ambivalent","Bewildered","Conflicted","Dazed","Disconnected","Disoriented","Doubtful","Foggy","Hesitant","Lost","Perplexed","Puzzled","Reluctant","Scattered","Shocked","Surprised","Torn","Uncertain","Unsettled"]
+};
+
+const NEEDS = {
+  "Connection": ["Acceptance","Affection","Appreciation","Belonging","Care","Closeness","Communication","Community","Companionship","Compassion","Consideration","Cooperation","Empathy","Inclusion","Intimacy","Love","Mutuality","Nurturing","Respect","Safety","Security","Sharing","Support","To know & be known","To see & be seen","Trust","Understanding","Warmth"],
+  "Autonomy": ["Authenticity","Choice","Creativity","Freedom","Independence","Power","Self-expression","Spontaneity","Space"],
+  "Meaning": ["Awareness","Challenge","Clarity","Competence","Consciousness","Contribution","Discovery","Effectiveness","Growth","Hope","Learning","Meaning","Mourning","Purpose","Self-development","Stimulation","Understanding"],
+  "Play": ["Adventure","Fun","Humour","Joy","Play","Pleasure"],
+  "Peace": ["Beauty","Ease","Harmony","Inspiration","Order","Peace","Simplicity","Space","Tranquillity"],
+  "Physical": ["Air","Food","Movement","Rest","Safety","Shelter","Sleep","Touch","Water"]
+};
+
+// ── Populate reference tags ─────────────────────────────────────
+function makeTags(container, items) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  el.innerHTML = items.map(w => `<span class="ref-tag">${w}</span>`).join('');
+}
+
+function makeNeedsTags(container) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  el.innerHTML = Object.entries(NEEDS).map(([cat, words]) =>
+    `<h4>${cat}</h4><div class="ref-tags">${words.map(w => `<span class="ref-tag">${w}</span>`).join('')}</div>`
+  ).join('');
+}
+
+function makeFeelingsTagsAll(container) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  const all = Object.values(FEELINGS).flat();
+  el.innerHTML = all.map(w => `<span class="ref-tag">${w}</span>`).join('');
+}
+
+// Body sensations
+['ref-body-tags','ref-body-tags-2','ref-body-tags-21'].forEach(id => makeTags(id, BODY_SENSATIONS));
+// Feelings
+['ref-feelings-tags','ref-feelings-tags-2','ref-feelings-tags-4','ref-feelings-tags-21'].forEach(id => makeFeelingsTagsAll(id));
+// Needs
+['ref-needs-tags-2','ref-needs-tags-4','ref-needs-tags-21'].forEach(id => makeNeedsTags(id));
+
+// ── Worksheet 5.1 rows ──────────────────────────────────────────
+const starters = ['I have to …','I should …',"I'm supposed to …",'I must …',"I can't …",'I am unable to …','He / She / They make me …','',''];
+const p1 = document.getElementById('ws51_part1_rows');
+const p2 = document.getElementById('ws51_part2_rows');
+starters.forEach((s, i) => {
+  const n = i + 1;
+  const r1 = document.createElement('div'); r1.className = 'num-row';
+  r1.innerHTML = `<span class="row-num">${n}</span>`;
+  const inp1 = document.createElement('input'); inp1.type = 'text'; inp1.placeholder = s; inp1.id = `ws51_p1_${n}`;
+  r1.appendChild(inp1); p1.appendChild(r1);
+
+  const r2 = document.createElement('div'); r2.className = 'num-row';
+  r2.innerHTML = `<span class="row-num">${n}</span>`;
+  const inp2 = document.createElement('input'); inp2.type = 'text'; inp2.placeholder = 'I choose to … because I value …'; inp2.id = `ws51_p2_${n}`;
+  r2.appendChild(inp2); p2.appendChild(r2);
+});
+
+// ── Tabs & navigation ───────────────────────────────────────────
+const WS_NAMES = ['WS 1','WS 2','WS 3','WS 4','WS 2.1','WS 5 & 5.1','WS 6'];
+const tabsEl = document.getElementById('tabs');
+const sheets = document.querySelectorAll('.worksheet');
+let current = 0;
+
+WS_NAMES.forEach((name, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'ws-tab' + (i === 0 ? ' active' : '');
+  btn.textContent = name;
+  btn.onclick = () => goTo(i);
+  tabsEl.appendChild(btn);
+});
+
+function goTo(idx) {
+  current = idx;
+  sheets.forEach((s, i) => s.classList.toggle('active', i === idx));
+  document.querySelectorAll('.ws-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Collapsibles ────────────────────────────────────────────────
+function toggleRef(btn) {
+  btn.classList.toggle('open');
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ── Collect all data ────────────────────────────────────────────
+function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function collectData() {
+  const p1rows = starters.map((_, i) => val(`ws51_p1_${i+1}`));
+  const p2rows = starters.map((_, i) => val(`ws51_p2_${i+1}`));
+  return {
+    ws1: {
+      context: val('ws1_context'), trigger: val('ws1_trigger'),
+      sensations_feelings: val('ws1_sensations_feelings'), thoughts: val('ws1_thoughts'),
+      rate_name: val('ws1_rate_name'), rate_embrace: val('ws1_rate_embrace'),
+      transcend: val('ws1_transcend'), rate_transcend: val('ws1_rate_transcend')
+    },
+    ws2: {
+      trigger: val('ws2_trigger'), sensations: val('ws2_sensations'),
+      needs: val('ws2_needs'), feelings_needs: val('ws2_feelings_needs'),
+      resonant_need: val('ws2_resonant_need'), own_feelings: val('ws2_own_feelings')
+    },
+    ws3: {
+      person: val('ws3_person'), situation: val('ws3_situation'),
+      trigger: val('ws3_trigger'), observation: val('ws3_observation'),
+      feeling: val('ws3_feeling'), need: val('ws3_need'),
+      request: val('ws3_request'), full_expression: val('ws3_full_expression')
+    },
+    ws4: {
+      person: val('ws4_person'), situation: val('ws4_situation'),
+      trigger: val('ws4_trigger'), self_empathy: val('ws4_self_empathy'),
+      guess: val('ws4_guess'), changes: val('ws4_changes'),
+      empathy_guess: val('ws4_empathy_guess')
+    },
+    ws21: {
+      body: val('ws21_body'), feeling: val('ws21_feeling'),
+      needs: val('ws21_needs'), sentence: val('ws21_sentence')
+    },
+    ws5: {
+      choice: val('ws5_choice'), situation: val('ws5_situation'),
+      mourning_feelings: val('ws5_mourning_feelings'), mourning_after: val('ws5_mourning_after'),
+      nurture_needs: val('ws5_nurture_needs'), forgiveness_feelings: val('ws5_forgiveness_feelings'),
+      learning: val('ws5_learning')
+    },
+    ws51: { part1: p1rows, part2: p2rows },
+    ws6: {
+      blame: val('ws6_blame'), power_over: val('ws6_power_over'),
+      power_under: val('ws6_power_under'), victim: val('ws6_victim'),
+      rescuer: val('ws6_rescuer'), persecutor: val('ws6_persecutor'),
+      dev1: val('ws6_dev1'), dev2: val('ws6_dev2'), dev3: val('ws6_dev3'),
+      dev4: val('ws6_dev4'), dev5: val('ws6_dev5'), dev6: val('ws6_dev6')
+    }
+  };
+}
+
+// ── Build Google Doc content (batchUpdate requests) ─────────────
+function buildDocRequests(data, sessionName) {
+  const d = data;
+  const lines = [];
+
+  function h1(t) { lines.push({ type: 'h1', text: t }); }
+  function h2(t) { lines.push({ type: 'h2', text: t }); }
+  function field(label, value) {
+    if (value) lines.push({ type: 'field', label, value });
+  }
+  function rating(label, value) {
+    if (value) lines.push({ type: 'field', label, value: value + ' / 10' });
+  }
+  function blank() { lines.push({ type: 'blank' }); }
+
+  h1(sessionName);
+  blank();
+
+  // WS1
+  h1('Worksheet 1: Taking Responsibility for My Reactive Thinking');
+  h2('Part 2: NAME My Reactive Thoughts');
+  field('Context / story', d.ws1.context);
+  field('Trigger / stimulus', d.ws1.trigger);
+  field('Body sensations & feelings', d.ws1.sensations_feelings);
+  field('Reactive thoughts', d.ws1.thoughts);
+  rating('Reactivity after NAME', d.ws1.rate_name);
+  h2('Part 3: EMBRACE');
+  rating('Reactivity after EMBRACE', d.ws1.rate_embrace);
+  h2('Part 4: TRANSCEND');
+  field('Modified reactive thoughts', d.ws1.transcend);
+  rating('Reactivity after TRANSCEND', d.ws1.rate_transcend);
+  blank();
+
+  // WS2
+  h1('Worksheet 2: Self-Empathy');
+  h2('Part 2: Beyond My Thinking');
+  field('Trigger', d.ws2.trigger);
+  field('Body sensations & feelings now', d.ws2.sensations);
+  field('What matters to me (needs)', d.ws2.needs);
+  field('Feelings associated with each need', d.ws2.feelings_needs);
+  field('Most resonant need & feelings', d.ws2.resonant_need);
+  h2('Part 3: OWN My Feelings');
+  field('Owning my feelings', d.ws2.own_feelings);
+  blank();
+
+  // WS3
+  h1('Worksheet 3: Authentic Expression');
+  h2('Part 1: Situation');
+  field('Person', d.ws3.person);
+  field('Situation', d.ws3.situation);
+  h2('Part 2: Self-empathy preparation');
+  field('Trigger', d.ws3.trigger);
+  h2('Part 3: Build the Expression');
+  field('Observation', d.ws3.observation);
+  field('Feeling', d.ws3.feeling);
+  field('Need', d.ws3.need);
+  field('Request', d.ws3.request);
+  h2('Part 4: Full Authentic Expression');
+  field('Full expression', d.ws3.full_expression);
+  blank();
+
+  // WS4
+  h1('Worksheet 4: Empathic Listening');
+  h2('Part 1: Situation');
+  field('Person', d.ws4.person);
+  field('Situation', d.ws4.situation);
+  h2('Part 2: Self-empathy preparation');
+  field('Trigger', d.ws4.trigger);
+  field('My feelings & needs', d.ws4.self_empathy);
+  h2('Part 3: Empathic Listening');
+  field('Guess at their feelings & needs', d.ws4.guess);
+  field('Changes I notice in myself', d.ws4.changes);
+  field('Empathy guess expression', d.ws4.empathy_guess);
+  blank();
+
+  // WS 2.1
+  h1('Worksheet 2.1: Self-Connection');
+  field('Body sensations', d.ws21.body);
+  field('Feelings', d.ws21.feeling);
+  field('Needs', d.ws21.needs);
+  field('Own my feelings sentence', d.ws21.sentence);
+  blank();
+
+  // WS5
+  h1('Worksheet 5: Self-Compassion');
+  h2('Part 1: The Choice');
+  field('What was the choice?', d.ws5.choice);
+  field('Situation that resulted', d.ws5.situation);
+  h2('Part 2: Mourning');
+  field('Feelings & needs (self-empathy)', d.ws5.mourning_feelings);
+  field('Body sensations & feelings after mourning', d.ws5.mourning_after);
+  h2('Part 3: Self-Forgiveness');
+  field('Needs I was trying to nurture', d.ws5.nurture_needs);
+  field('Body sensations & feelings', d.ws5.forgiveness_feelings);
+  field('My learning', d.ws5.learning);
+  blank();
+
+  // WS5.1
+  h1('Worksheet 5.1: Taking Responsibility for My Choices');
+  h2('Part 1: Denial statements');
+  const starters5 = ['I have to …','I should …',"I'm supposed to …",'I must …',"I can't …",'I am unable to …','He / She / They make me …','',''];
+  d.ws51.part1.forEach((v, i) => {
+    const placeholder = starters5[i] || `Statement ${i+1}`;
+    field(`${i+1}. ${placeholder}`, v);
+  });
+  h2('Part 2: Responsibility translations');
+  d.ws51.part2.forEach((v, i) => {
+    field(`${i+1}. I choose to … because I value …`, v);
+  });
+  blank();
+
+  // WS6
+  h1('Worksheet 6: Self-Responsibility');
+  h2('Part 1: Self Awareness');
+  field('Where does blame / anger live in me?', d.ws6.blame);
+  field('Where does power-over live in me?', d.ws6.power_over);
+  field('Where does power-under live in me?', d.ws6.power_under);
+  field('Where do I show up as the victim?', d.ws6.victim);
+  field('Where do I show up as the rescuer?', d.ws6.rescuer);
+  field('Where do I show up as the persecutor?', d.ws6.persecutor);
+  h2('Part 2: Self-Development');
+  field('Deepen self-awareness', d.ws6.dev1);
+  field('Take responsibility for reactions', d.ws6.dev2);
+  field('Take responsibility for feelings', d.ws6.dev3);
+  field('Take responsibility for needs', d.ws6.dev4);
+  field('Take responsibility for choices', d.ws6.dev5);
+  field('Support others through empathic listening', d.ws6.dev6);
+
+  return lines;
+}
+
+// ── Save dropdown ───────────────────────────────────────────────
+function toggleSaveDropdown() {
+  const dd = document.getElementById('save_dropdown');
+  dd.classList.toggle('open');
+  if (dd.classList.contains('open')) {
+    setTimeout(() => document.getElementById('session_name').focus(), 50);
+  }
+}
+
+document.addEventListener('click', function(e) {
+  const dd = document.getElementById('save_dropdown');
+  const btn = document.querySelector('.header-save-btn');
+  if (dd.classList.contains('open') && !dd.contains(e.target) && e.target !== btn) {
+    dd.classList.remove('open');
+  }
+});
+
+// ── Save to Google Drive ────────────────────────────────────────
+const TEMPLATE_ID = '1eMV8m9RS4ihcRX3mmfCSmwFPXVt8wqmYu7kwXfomqPo';
+const FOLDER_ID = '1k8sPDDWMAt8BZijsqNQqCjVu_-NDAfTk';
+
+async function saveSession() {
+  const sessionName = val('session_name');
+  if (!sessionName) {
+    showStatus('Please enter a session name first.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('save_btn');
+  btn.disabled = true;
+  showStatus('Creating your Google Doc…', 'loading');
+
+  try {
+    // 1. Get access token from Google
+    const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    }).catch(() => null);
+
+    // Use the Google Docs API via fetch with credentials from the browser session
+    // First, copy the template doc
+    const copyResp = await fetch(`https://www.googleapis.com/drive/v3/files/${TEMPLATE_ID}/copy`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: sessionName,
+        parents: [FOLDER_ID]
+      }),
+      credentials: 'include'
+    });
+
+    if (!copyResp.ok) {
+      const err = await copyResp.json();
+      throw new Error(err.error?.message || 'Could not copy template. Make sure you are signed in to Google.');
+    }
+
+    const copyData = await copyResp.json();
+    const newDocId = copyData.id;
+
+    showStatus('Filling in your responses…', 'loading');
+
+    // 2. Get current doc content to find end index
+    const docResp = await fetch(`https://docs.googleapis.com/v1/documents/${newDocId}`, {
+      credentials: 'include'
+    });
+    const docData = await docResp.json();
+    const endIndex = docData.body.content.reduce((max, el) => {
+      if (el.endIndex) return Math.max(max, el.endIndex);
+      return max;
+    }, 1);
+
+    // 3. Build the text content to insert
+    const data = collectData();
+    const lines = buildDocRequests(data, sessionName);
+
+    // Build plain text and then apply formatting via batchUpdate
+    let fullText = '\n'; // start after existing content
+    const textLines = [];
+    lines.forEach(l => {
+      if (l.type === 'blank') { fullText += '\n'; textLines.push({ type: 'blank', start: fullText.length }); }
+      else if (l.type === 'h1') {
+        const s = fullText.length + 1;
+        fullText += l.text + '\n';
+        textLines.push({ type: 'h1', start: s, end: s + l.text.length });
+      } else if (l.type === 'h2') {
+        const s = fullText.length + 1;
+        fullText += l.text + '\n';
+        textLines.push({ type: 'h2', start: s, end: s + l.text.length });
+      } else if (l.type === 'field') {
+        const s = fullText.length + 1;
+        fullText += l.label + ':\n';
+        const valStart = fullText.length + 1;
+        fullText += (l.value || '(blank)') + '\n\n';
+        textLines.push({ type: 'label', start: s, end: s + l.label.length });
+      }
+    });
+
+    // Insert text at end of doc
+    const insertStart = endIndex - 1;
+    const requests = [
+      {
+        insertText: {
+          location: { index: insertStart },
+          text: fullText
+        }
+      }
+    ];
+
+    // Apply heading styles
+    let offset = insertStart;
+    let pos = 1;
+    lines.forEach(l => {
+      if (l.type === 'blank') { pos += 1; }
+      else if (l.type === 'h1') {
+        requests.push({
+          updateParagraphStyle: {
+            range: { startIndex: offset + pos, endIndex: offset + pos + l.text.length + 1 },
+            paragraphStyle: { namedStyleType: 'HEADING_1' },
+            fields: 'namedStyleType'
+          }
+        });
+        pos += l.text.length + 1;
+      } else if (l.type === 'h2') {
+        requests.push({
+          updateParagraphStyle: {
+            range: { startIndex: offset + pos, endIndex: offset + pos + l.text.length + 1 },
+            paragraphStyle: { namedStyleType: 'HEADING_2' },
+            fields: 'namedStyleType'
+          }
+        });
+        pos += l.text.length + 1;
+      } else if (l.type === 'field') {
+        const labelLen = l.label.length + 2; // "label:\n"
+        requests.push({
+          updateTextStyle: {
+            range: { startIndex: offset + pos, endIndex: offset + pos + l.label.length },
+            textStyle: { bold: true },
+            fields: 'bold'
+          }
+        });
+        pos += labelLen;
+        const valLen = (l.value || '(blank)').length + 2; // value + \n\n
+        pos += valLen;
+      }
+    });
+
+    const batchResp = await fetch(`https://docs.googleapis.com/v1/documents/${newDocId}:batchUpdate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requests }),
+      credentials: 'include'
+    });
+
+    if (!batchResp.ok) {
+      const err = await batchResp.json();
+      throw new Error(err.error?.message || 'Could not write content to doc.');
+    }
+
+    const docUrl = `https://docs.google.com/document/d/${newDocId}/edit`;
+    showStatus(`✅ Done! <a href="${docUrl}" target="_blank">Open "${sessionName}"</a>`, 'success');
+    btn.disabled = false;
+
+  } catch (e) {
+    showStatus('⚠️ ' + e.message, 'error');
+    btn.disabled = false;
+  }
+}
+
+function showStatus(msg, type) {
+  const el = document.getElementById('save_status');
+  el.className = 'status ' + type;
+  el.innerHTML = msg;
+}
+</script>
+</body>
+</html>
