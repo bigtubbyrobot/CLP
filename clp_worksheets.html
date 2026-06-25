@@ -991,187 +991,8 @@ function toggleRef(btn) {
   body.classList.toggle('open');
 }
 
-// ── Collect all data ────────────────────────────────────────────
+// ── Helpers ─────────────────────────────────────────────────────
 function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
-
-function collectData() {
-  const p1rows = starters.map((_, i) => val(`ws51_p1_${i+1}`));
-  const p2rows = starters.map((_, i) => val(`ws51_p2_${i+1}`));
-  return {
-    ws1: {
-      context: val('ws1_context'), trigger: val('ws1_trigger'),
-      sensations_feelings: val('ws1_sensations_feelings'), thoughts: val('ws1_thoughts'),
-      rate_name: val('ws1_rate_name'), rate_embrace: val('ws1_rate_embrace'),
-      transcend: val('ws1_transcend'), rate_transcend: val('ws1_rate_transcend')
-    },
-    ws2: {
-      trigger: val('ws2_trigger'), sensations: val('ws2_sensations'),
-      needs: val('ws2_needs'), feelings_needs: val('ws2_feelings_needs'),
-      resonant_need: val('ws2_resonant_need'), own_feelings: val('ws2_own_feelings')
-    },
-    ws3: {
-      person: val('ws3_person'), situation: val('ws3_situation'),
-      trigger: val('ws3_trigger'), observation: val('ws3_observation'),
-      feeling: val('ws3_feeling'), need: val('ws3_need'),
-      request: val('ws3_request'), full_expression: val('ws3_full_expression')
-    },
-    ws4: {
-      person: val('ws4_person'), situation: val('ws4_situation'),
-      trigger: val('ws4_trigger'), self_empathy: val('ws4_self_empathy'),
-      guess: val('ws4_guess'), changes: val('ws4_changes'),
-      empathy_guess: val('ws4_empathy_guess')
-    },
-    ws21: {
-      body: val('ws21_body'), feeling: val('ws21_feeling'),
-      needs: val('ws21_needs'), sentence: val('ws21_sentence')
-    },
-    ws5: {
-      choice: val('ws5_choice'), situation: val('ws5_situation'),
-      mourning_feelings: val('ws5_mourning_feelings'), mourning_after: val('ws5_mourning_after'),
-      nurture_needs: val('ws5_nurture_needs'), forgiveness_feelings: val('ws5_forgiveness_feelings'),
-      learning: val('ws5_learning')
-    },
-    ws51: { part1: p1rows, part2: p2rows },
-    ws6: {
-      blame: val('ws6_blame'), power_over: val('ws6_power_over'),
-      power_under: val('ws6_power_under'), victim: val('ws6_victim'),
-      rescuer: val('ws6_rescuer'), persecutor: val('ws6_persecutor'),
-      dev1: val('ws6_dev1'), dev2: val('ws6_dev2'), dev3: val('ws6_dev3'),
-      dev4: val('ws6_dev4'), dev5: val('ws6_dev5'), dev6: val('ws6_dev6')
-    }
-  };
-}
-
-// ── Build Google Doc content (batchUpdate requests) ─────────────
-function buildDocRequests(data, sessionName) {
-  const d = data;
-  const lines = [];
-
-  function h1(t) { lines.push({ type: 'h1', text: t }); }
-  function h2(t) { lines.push({ type: 'h2', text: t }); }
-  function field(label, value) {
-    if (value) lines.push({ type: 'field', label, value });
-  }
-  function rating(label, value) {
-    if (value) lines.push({ type: 'field', label, value: value + ' / 10' });
-  }
-  function blank() { lines.push({ type: 'blank' }); }
-
-  h1(sessionName);
-  blank();
-
-  // WS1
-  h1('Worksheet 1: Taking Responsibility for My Reactive Thinking');
-  h2('Part 2: NAME My Reactive Thoughts');
-  field('Context / story', d.ws1.context);
-  field('Trigger / stimulus', d.ws1.trigger);
-  field('Body sensations & feelings', d.ws1.sensations_feelings);
-  field('Reactive thoughts', d.ws1.thoughts);
-  rating('Reactivity after NAME', d.ws1.rate_name);
-  h2('Part 3: EMBRACE');
-  rating('Reactivity after EMBRACE', d.ws1.rate_embrace);
-  h2('Part 4: TRANSCEND');
-  field('Modified reactive thoughts', d.ws1.transcend);
-  rating('Reactivity after TRANSCEND', d.ws1.rate_transcend);
-  blank();
-
-  // WS2
-  h1('Worksheet 2: Self-Empathy');
-  h2('Part 2: Beyond My Thinking');
-  field('Trigger', d.ws2.trigger);
-  field('Body sensations & feelings now', d.ws2.sensations);
-  field('What matters to me (needs)', d.ws2.needs);
-  field('Feelings associated with each need', d.ws2.feelings_needs);
-  field('Most resonant need & feelings', d.ws2.resonant_need);
-  h2('Part 3: OWN My Feelings');
-  field('Owning my feelings', d.ws2.own_feelings);
-  blank();
-
-  // WS3
-  h1('Worksheet 3: Authentic Expression');
-  h2('Part 1: Situation');
-  field('Person', d.ws3.person);
-  field('Situation', d.ws3.situation);
-  h2('Part 2: Self-empathy preparation');
-  field('Trigger', d.ws3.trigger);
-  h2('Part 3: Build the Expression');
-  field('Observation', d.ws3.observation);
-  field('Feeling', d.ws3.feeling);
-  field('Need', d.ws3.need);
-  field('Request', d.ws3.request);
-  h2('Part 4: Full Authentic Expression');
-  field('Full expression', d.ws3.full_expression);
-  blank();
-
-  // WS4
-  h1('Worksheet 4: Empathic Listening');
-  h2('Part 1: Situation');
-  field('Person', d.ws4.person);
-  field('Situation', d.ws4.situation);
-  h2('Part 2: Self-empathy preparation');
-  field('Trigger', d.ws4.trigger);
-  field('My feelings & needs', d.ws4.self_empathy);
-  h2('Part 3: Empathic Listening');
-  field('Guess at their feelings & needs', d.ws4.guess);
-  field('Changes I notice in myself', d.ws4.changes);
-  field('Empathy guess expression', d.ws4.empathy_guess);
-  blank();
-
-  // WS 2.1
-  h1('Worksheet 2.1: Self-Connection');
-  field('Body sensations', d.ws21.body);
-  field('Feelings', d.ws21.feeling);
-  field('Needs', d.ws21.needs);
-  field('Own my feelings sentence', d.ws21.sentence);
-  blank();
-
-  // WS5
-  h1('Worksheet 5: Self-Compassion');
-  h2('Part 1: The Choice');
-  field('What was the choice?', d.ws5.choice);
-  field('Situation that resulted', d.ws5.situation);
-  h2('Part 2: Mourning');
-  field('Feelings & needs (self-empathy)', d.ws5.mourning_feelings);
-  field('Body sensations & feelings after mourning', d.ws5.mourning_after);
-  h2('Part 3: Self-Forgiveness');
-  field('Needs I was trying to nurture', d.ws5.nurture_needs);
-  field('Body sensations & feelings', d.ws5.forgiveness_feelings);
-  field('My learning', d.ws5.learning);
-  blank();
-
-  // WS5.1
-  h1('Worksheet 5.1: Taking Responsibility for My Choices');
-  h2('Part 1: Denial statements');
-  const starters5 = ['I have to …','I should …',"I'm supposed to …",'I must …',"I can't …",'I am unable to …','He / She / They make me …','',''];
-  d.ws51.part1.forEach((v, i) => {
-    const placeholder = starters5[i] || `Statement ${i+1}`;
-    field(`${i+1}. ${placeholder}`, v);
-  });
-  h2('Part 2: Responsibility translations');
-  d.ws51.part2.forEach((v, i) => {
-    field(`${i+1}. I choose to … because I value …`, v);
-  });
-  blank();
-
-  // WS6
-  h1('Worksheet 6: Self-Responsibility');
-  h2('Part 1: Self Awareness');
-  field('Where does blame / anger live in me?', d.ws6.blame);
-  field('Where does power-over live in me?', d.ws6.power_over);
-  field('Where does power-under live in me?', d.ws6.power_under);
-  field('Where do I show up as the victim?', d.ws6.victim);
-  field('Where do I show up as the rescuer?', d.ws6.rescuer);
-  field('Where do I show up as the persecutor?', d.ws6.persecutor);
-  h2('Part 2: Self-Development');
-  field('Deepen self-awareness', d.ws6.dev1);
-  field('Take responsibility for reactions', d.ws6.dev2);
-  field('Take responsibility for feelings', d.ws6.dev3);
-  field('Take responsibility for needs', d.ws6.dev4);
-  field('Take responsibility for choices', d.ws6.dev5);
-  field('Support others through empathic listening', d.ws6.dev6);
-
-  return lines;
-}
 
 // ── Save dropdown ───────────────────────────────────────────────
 function toggleSaveDropdown() {
@@ -1190,14 +1011,18 @@ document.addEventListener('click', function(e) {
   }
 });
 
-// ── Save to Google Drive ────────────────────────────────────────
-const TEMPLATE_ID = '1eMV8m9RS4ihcRX3mmfCSmwFPXVt8wqmYu7kwXfomqPo';
-const FOLDER_ID = '1k8sPDDWMAt8BZijsqNQqCjVu_-NDAfTk';
+// ── Save to Google Drive via Apps Script ────────────────────────
+// PASTE YOUR APPS SCRIPT DEPLOYMENT URL BELOW:
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzD6lJBmuNdIJy6EJqFHmJg9woqbJbD9qX1clGI2-3PvMYyWXhpCVfTWJu43L2w_lmg/exec';
 
 async function saveSession() {
   const sessionName = val('session_name');
   if (!sessionName) {
     showStatus('Please enter a session name first.', 'error');
+    return;
+  }
+  if (APPS_SCRIPT_URL === 'PASTE_YOUR_DEPLOYMENT_URL_HERE') {
+    showStatus('⚠️ Please paste your Apps Script deployment URL into the HTML file first (see setup instructions).', 'error');
     return;
   }
 
@@ -1206,133 +1031,84 @@ async function saveSession() {
   showStatus('Creating your Google Doc…', 'loading');
 
   try {
-    // 1. Get access token from Google
-    const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    }).catch(() => null);
-
-    // Use the Google Docs API via fetch with credentials from the browser session
-    // First, copy the template doc
-    const copyResp = await fetch(`https://www.googleapis.com/drive/v3/files/${TEMPLATE_ID}/copy`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: sessionName,
-        parents: [FOLDER_ID]
-      }),
-      credentials: 'include'
-    });
-
-    if (!copyResp.ok) {
-      const err = await copyResp.json();
-      throw new Error(err.error?.message || 'Could not copy template. Make sure you are signed in to Google.');
+    // Collect all field values into a flat object
+    const starters = ['I have to …','I should …',"I'm supposed to …",'I must …',"I can't …",'I am unable to …','He / She / They make me …','',''];
+    const payload = {
+      sessionName,
+      ws1_context:            val('ws1_context'),
+      ws1_trigger:            val('ws1_trigger'),
+      ws1_sensations_feelings:val('ws1_sensations_feelings'),
+      ws1_thoughts:           val('ws1_thoughts'),
+      ws1_rate_name:          val('ws1_rate_name'),
+      ws1_rate_embrace:       val('ws1_rate_embrace'),
+      ws1_transcend:          val('ws1_transcend'),
+      ws1_rate_transcend:     val('ws1_rate_transcend'),
+      ws2_trigger:            val('ws2_trigger'),
+      ws2_sensations:         val('ws2_sensations'),
+      ws2_needs:              val('ws2_needs'),
+      ws2_feelings_needs:     val('ws2_feelings_needs'),
+      ws2_resonant_need:      val('ws2_resonant_need'),
+      ws2_own_feelings:       val('ws2_own_feelings'),
+      ws3_person:             val('ws3_person'),
+      ws3_situation:          val('ws3_situation'),
+      ws3_trigger:            val('ws3_trigger'),
+      ws3_observation:        val('ws3_observation'),
+      ws3_feeling:            val('ws3_feeling'),
+      ws3_need:               val('ws3_need'),
+      ws3_request:            val('ws3_request'),
+      ws3_full_expression:    val('ws3_full_expression'),
+      ws4_person:             val('ws4_person'),
+      ws4_situation:          val('ws4_situation'),
+      ws4_trigger:            val('ws4_trigger'),
+      ws4_self_empathy:       val('ws4_self_empathy'),
+      ws4_guess:              val('ws4_guess'),
+      ws4_changes:            val('ws4_changes'),
+      ws4_empathy_guess:      val('ws4_empathy_guess'),
+      ws21_body:              val('ws21_body'),
+      ws21_feeling:           val('ws21_feeling'),
+      ws21_needs:             val('ws21_needs'),
+      ws21_sentence:          val('ws21_sentence'),
+      ws5_choice:             val('ws5_choice'),
+      ws5_situation:          val('ws5_situation'),
+      ws5_mourning_feelings:  val('ws5_mourning_feelings'),
+      ws5_mourning_after:     val('ws5_mourning_after'),
+      ws5_nurture_needs:      val('ws5_nurture_needs'),
+      ws5_forgiveness_feelings:val('ws5_forgiveness_feelings'),
+      ws5_learning:           val('ws5_learning'),
+      ws6_blame:              val('ws6_blame'),
+      ws6_power_over:         val('ws6_power_over'),
+      ws6_power_under:        val('ws6_power_under'),
+      ws6_victim:             val('ws6_victim'),
+      ws6_rescuer:            val('ws6_rescuer'),
+      ws6_persecutor:         val('ws6_persecutor'),
+      ws6_dev1:               val('ws6_dev1'),
+      ws6_dev2:               val('ws6_dev2'),
+      ws6_dev3:               val('ws6_dev3'),
+      ws6_dev4:               val('ws6_dev4'),
+      ws6_dev5:               val('ws6_dev5'),
+      ws6_dev6:               val('ws6_dev6'),
+    };
+    // WS 5.1 rows
+    for (let i = 1; i <= 9; i++) {
+      payload['ws51_p1_' + i] = val('ws51_p1_' + i);
+      payload['ws51_p2_' + i] = val('ws51_p2_' + i);
     }
 
-    const copyData = await copyResp.json();
-    const newDocId = copyData.id;
-
-    showStatus('Filling in your responses…', 'loading');
-
-    // 2. Get current doc content to find end index
-    const docResp = await fetch(`https://docs.googleapis.com/v1/documents/${newDocId}`, {
-      credentials: 'include'
-    });
-    const docData = await docResp.json();
-    const endIndex = docData.body.content.reduce((max, el) => {
-      if (el.endIndex) return Math.max(max, el.endIndex);
-      return max;
-    }, 1);
-
-    // 3. Build the text content to insert
-    const data = collectData();
-    const lines = buildDocRequests(data, sessionName);
-
-    // Build plain text and then apply formatting via batchUpdate
-    let fullText = '\n'; // start after existing content
-    const textLines = [];
-    lines.forEach(l => {
-      if (l.type === 'blank') { fullText += '\n'; textLines.push({ type: 'blank', start: fullText.length }); }
-      else if (l.type === 'h1') {
-        const s = fullText.length + 1;
-        fullText += l.text + '\n';
-        textLines.push({ type: 'h1', start: s, end: s + l.text.length });
-      } else if (l.type === 'h2') {
-        const s = fullText.length + 1;
-        fullText += l.text + '\n';
-        textLines.push({ type: 'h2', start: s, end: s + l.text.length });
-      } else if (l.type === 'field') {
-        const s = fullText.length + 1;
-        fullText += l.label + ':\n';
-        const valStart = fullText.length + 1;
-        fullText += (l.value || '(blank)') + '\n\n';
-        textLines.push({ type: 'label', start: s, end: s + l.label.length });
-      }
-    });
-
-    // Insert text at end of doc
-    const insertStart = endIndex - 1;
-    const requests = [
-      {
-        insertText: {
-          location: { index: insertStart },
-          text: fullText
-        }
-      }
-    ];
-
-    // Apply heading styles
-    let offset = insertStart;
-    let pos = 1;
-    lines.forEach(l => {
-      if (l.type === 'blank') { pos += 1; }
-      else if (l.type === 'h1') {
-        requests.push({
-          updateParagraphStyle: {
-            range: { startIndex: offset + pos, endIndex: offset + pos + l.text.length + 1 },
-            paragraphStyle: { namedStyleType: 'HEADING_1' },
-            fields: 'namedStyleType'
-          }
-        });
-        pos += l.text.length + 1;
-      } else if (l.type === 'h2') {
-        requests.push({
-          updateParagraphStyle: {
-            range: { startIndex: offset + pos, endIndex: offset + pos + l.text.length + 1 },
-            paragraphStyle: { namedStyleType: 'HEADING_2' },
-            fields: 'namedStyleType'
-          }
-        });
-        pos += l.text.length + 1;
-      } else if (l.type === 'field') {
-        const labelLen = l.label.length + 2; // "label:\n"
-        requests.push({
-          updateTextStyle: {
-            range: { startIndex: offset + pos, endIndex: offset + pos + l.label.length },
-            textStyle: { bold: true },
-            fields: 'bold'
-          }
-        });
-        pos += labelLen;
-        const valLen = (l.value || '(blank)').length + 2; // value + \n\n
-        pos += valLen;
-      }
-    });
-
-    const batchResp = await fetch(`https://docs.googleapis.com/v1/documents/${newDocId}:batchUpdate`, {
+    const resp = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ requests }),
-      credentials: 'include'
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      // No custom headers — Apps Script requires simple requests for CORS
     });
 
-    if (!batchResp.ok) {
-      const err = await batchResp.json();
-      throw new Error(err.error?.message || 'Could not write content to doc.');
-    }
+    const text = await resp.text();
+    const result = JSON.parse(text);
 
-    const docUrl = `https://docs.google.com/document/d/${newDocId}/edit`;
-    showStatus(`✅ Done! <a href="${docUrl}" target="_blank">Open "${sessionName}"</a>`, 'success');
+    if (result.ok) {
+      showStatus(`✅ Done! <a href="${result.url}" target="_blank">Open "${result.name}"</a>`, 'success');
+    } else {
+      throw new Error(result.error || 'Unknown error from Apps Script.');
+    }
     btn.disabled = false;
 
   } catch (e) {
